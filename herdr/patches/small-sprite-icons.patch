@@ -1,0 +1,23 @@
+--- a/src/ui/sidebar/tokens.rs
++++ b/src/ui/sidebar/tokens.rs
+@@ -178,6 +178,20 @@ pub(crate) fn space_rows(
+ }
+ 
+ pub(crate) fn separator(previous: &ResolvedToken, current: &ResolvedToken) -> &'static str {
++    // local patch (lacrx): after a one-glyph state_text or custom token (the
++    // status-sprites Nerd Font icons) start the separator with a no-break space.
++    // Ghostty draws a Nerd Font icon two cells wide when the next cell is U+0020
++    // and one cell wide otherwise; this keeps them the size of the machine dot.
++    let glyph_icon = matches!(
++        previous.kind,
++        ResolvedTokenKind::StateText(_) | ResolvedTokenKind::Custom(_)
++    ) && previous
++        .kind
++        .text_value()
++        .is_some_and(|value| value.chars().count() == 1);
++    if glyph_icon && !matches!(current.kind, ResolvedTokenKind::GitStatus { .. }) {
++        return "\u{00A0}· ";
++    }
+     if matches!(previous.kind, ResolvedTokenKind::StateIcon)
+         || matches!(current.kind, ResolvedTokenKind::GitStatus { .. })
+     {

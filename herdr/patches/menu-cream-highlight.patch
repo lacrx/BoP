@@ -1,0 +1,17 @@
+--- a/src/client/shell.rs
++++ b/src/client/shell.rs
+@@ -237,10 +237,10 @@
+ }
+ 
+ fn panel_contrast_fg(palette: &Palette) -> ratatui::style::Color {
+-    match palette.panel_bg {
+-        ratatui::style::Color::Reset => palette.surface_dim,
+-        color => color,
+-    }
++    // local patch (lacrx): cream (text) on coral highlights, not panel_bg brown.
++    // Covers the highlighted row of the tab and global menus, accent tab-bar
++    // segments and the current copy-mode match.
++    palette.text
+ }
+ 
+ fn blit_pane_surface(target: &mut FrameData, source: &FrameData, area: Rect) {

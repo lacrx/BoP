@@ -1,69 +1,88 @@
-# Birds of Paradise — herdr theme
+# Birds of Paradise: herdr
 
-[herdr](https://herdr.dev) is a terminal workspace manager. It paints its own chrome in
-truecolor: tab bar, sidebar, pane borders, status line, popups. This is that chrome in BoP.
+[herdr](https://herdr.dev) is a terminal workspace manager. It draws its own chrome in
+truecolor: tab bar, sidebar, pane borders, status line and popups. This folder is the herdr
+setup Thomas runs on workhorse and neo, not only the colours.
 
-It colours nothing the shell prints — that is the terminal emulator's palette. Pair this with
-[`terminal/`](../terminal) on GNOME or [`terminal-app/`](../terminal-app) on macOS.
+It colours nothing the shell prints. That is the terminal's palette: pair this with
+[`ghostty/`](../ghostty), or with [`terminal-app/`](../terminal-app) or
+[`terminal/`](../terminal).
+
+## Files
+
+| File | What it is |
+|---|---|
+| `config.toml` | The whole herdr config: theme, keys, sidebar rows, status-symbol rules |
+| `status-sprites.sh` | Sets the sidebar's agent status symbols. herdr runs it every second |
+| `patches/` | Source patches for herdr 0.9.5. No config key does what these do |
+| `rebuild-patched` | Builds herdr with `patches/` applied and installs it (macOS, Apple silicon) |
+
+## Where the live copy is
+
+These are copies. The live files are in Thomas's vault at
+`~/vault/claude-brain/terminal/herdr/`, symlinked from `~/.config/herdr/config.toml` on each
+machine. This snapshot was taken on 2026-11-28. Change the vault copy first, then copy it here.
 
 ## Install
 
-herdr has no theme directory to drop a file into: the theme lives in the config. Copy the
-`[theme]` and `[theme.custom]` blocks from `birds-of-paradise.toml` into
-`~/.config/herdr/config.toml`, replacing whatever is there, then:
+1. Back up your config, because this replaces it whole:
+   `cp ~/.config/herdr/config.toml ~/.config/herdr/config.toml.bak.$(date +%Y%m%d-%H%M%S)`
+2. Copy `config.toml` to `~/.config/herdr/config.toml`.
+3. Put `status-sprites.sh` somewhere, and change the `tab_bar_right` command in the config
+   to that path. The config points at the vault path.
+4. Run `herdr server reload-config`.
 
-```
-cp ~/.config/herdr/config.toml ~/.config/herdr/config.toml.bak.$(date +%Y%m%d-%H%M%S)
-herdr server reload-config
-```
+`status-sprites.sh` needs `jq`. The symbols are Nerd Font glyphs; Ghostty bundles a Nerd
+Font, so they work there with no extra font.
 
-Back up first — the config holds keybindings and plugin state alongside the theme, and this
-file is only the theme half of it.
+## Theme slots
 
-`name = "catppuccin"` stays. It selects the base theme whose slots `[theme.custom]` overrides;
-the overrides are what render. Removing the base leaves any slot this file does not name
-unthemed.
+`name = "catppuccin"` selects the base theme, and `[theme.custom]` overrides its slots. Slot
+names are catppuccin's, because that is the vocabulary herdr's config uses. Each value has
+its reason in a comment beside it. The main ones:
 
-## Slots
-
-Names are catppuccin's, because that is the vocabulary herdr's config uses. The mapping
-follows BoP's semantics.
-
-| Slot | Hex | Role |
+| Slot | Value | Use |
 |---|---|---|
-| `panel_bg` | `#372725` | bg |
-| `sidebar_bg` | `#2E211F` | bg, one step darker — chrome |
-| `surface_dim` | `#1F1413` | deepest borders / panel |
-| `surface0` | `#493431` | derived lift |
-| `surface1` | `#5B413D` | derived muted brown |
-| `active_row_bg` | `#5B413D` | derived muted brown, focused row |
-| `selection_bg` | `#A40042` | iconic magenta |
-| `text` | `#E6E1C4` | fg |
-| `subtext0` | `#A8977B` | derived muted label |
-| `overlay1` | `#6B4E32` | comment / muted |
-| `overlay0` | `#5B413D` | derived muted brown |
-| `accent` | `#EFAC32` | accent gold (entity) |
-| `peach` | `#EF5D32` | orange-red (keyword) |
-| `yellow` | `#D9D762` | yellow (string) |
-| `green` | `#7DAF9C` | sage (variable / success) |
-| `red` | `#CC4232` | invalid / error |
-| `teal` | `#86B4BB` | teal (xml tag) |
-| `blue` | `#6C99BB` | blue (constant) |
-| `mauve` | `#BE73FD` | purple (regexp) |
+| `panel_bg`, `sidebar_bg` | `#372725` | the brown ground, one surface for both |
+| `active_row_bg` | `#d4522d` | coral fill on the active space and agent |
+| `accent` | `#ef5d32` | coral |
+| `text` | `#e8dcb5` | cream |
+| `surface_dim` | `#b3a48f` | tan pane borders and dividers |
+| `yellow` | `#4a9eff` | agent working, machine connecting |
+| `green`, `teal` | `#8cc47a` | agent idle and done, machine online |
+| `red` | `#ef5d32` | agent blocked |
 
-## The three derived values
+`text` is `#e8dcb5`, one step off the Ghostty foreground `#e8dcb4`, on purpose. herdr sends a
+colour equal to the terminal's foreground as "default", and Ghostty paints bold default text
+in its gold `bold-color`. The offset keeps the sidebar cream.
 
-BoP is a syntax theme. It has a background, a foreground and a set of accents, and nothing
-in between — but a UI with depth needs mid-tones that a code editor never asks for.
+## Agent status symbols
 
-| Hex | How |
+`status-sprites.sh` replaces herdr's fixed status icons. Working is a blue circle that fills
+in three steps. Blocked is a coral `×`, done a green `✓`, idle a green empty circle, and
+unknown a muted question mark. herdr runs the script as a `tab_bar_right` command, so it
+runs every second even when no client is attached. It prints nothing, so the tab bar stays
+empty.
+
+## Patches
+
+The herdr client draws the tab bar, so only the machine that runs the client needs the
+patched build. Here, that is neo.
+
+| Patch | Effect |
 |---|---|
-| `#5B413D` | muted brown; already BoP's ANSI bright black in `terminal/`, so not new here |
-| `#493431` | midpoint of `#372725` and `#5B413D`, for the shallower of the two lifts |
-| `#A8977B` | midpoint of `#E6E1C4` and `#6B4E32`, a muted label that stays readable |
+| `active-tab-cream-label` | the active tab's number is cream on the coral fill, not brown |
+| `menu-cream-highlight` | every other coral highlight has cream text too |
+| `menu-muted-rows` | menu rows that are not highlighted are muted |
+| `machine-status-glyphs` | the machine status dots are Nerd Font circles, to match the agent symbols |
+| `local-status-glyph` | the local machine row gets a status icon too |
+| `machine-icons` | each machine row shows its own icon; "Local" becomes "local" |
+| `small-sprite-icons` | the agent symbols draw one cell wide in Ghostty, the size of the machine dot |
 
-`#6B4E32`, the comment colour, is dim against `#372725` on purpose: right for a comment
-inside a file, too dim for a sidebar label. That is what `#A8977B` is for.
+`herdr update` installs the stock binary over the patched one. Run `./rebuild-patched`
+after each update, then detach and reattach herdr. It keeps the stock binary as
+`~/.local/bin/herdr.stock-<version>`. It needs rustup, `gh` and `jq`, and fetches the Zig
+version herdr pins.
 
-`auto_switch = false`, because BoP is a dark theme with no light counterpart. herdr also
-accepts `[theme.custom.light]` and `[theme.custom.dark]` if you ever want one.
+The machine icons use Thomas's machine names (workhorse, neo). Change
+`endpoint_badge_glyph` in `machine-icons.patch` for yours.

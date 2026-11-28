@@ -1,0 +1,69 @@
+diff --git a/src/client/shell/endpoint_sidebar.rs b/src/client/shell/endpoint_sidebar.rs
+index 9ddcaad..143f6c7 100644
+--- a/src/client/shell/endpoint_sidebar.rs
++++ b/src/client/shell/endpoint_sidebar.rs
+@@ -95,6 +95,7 @@ pub(super) fn render_collapsed(
+             // since its connection to the herdr server can drop and reconnect too.
+             {
+                 let (glyph, _, color) = endpoint_status_presentation(endpoint.status, palette);
++                let glyph = super::endpoints::endpoint_badge_glyph(endpoint, glyph);
+                 let width = display_width(glyph).min(rect.width);
+                 status_badge = Rect::new(rect.right().saturating_sub(width), rect.y, width, 1);
+                 put_right_text(
+@@ -586,7 +587,7 @@ fn active_endpoint_label<'a>(state: &'a ShellRenderState<'_>) -> &'a str {
+         .endpoints
+         .iter()
+         .find(|endpoint| &endpoint.endpoint_id == state.active_endpoint_id)
+-        .map_or("Local", |endpoint| endpoint.label.as_str())
++        .map_or("local", |endpoint| endpoint.label.as_str())
+ }
+ 
+ fn render_endpoint_row(
+@@ -602,6 +603,7 @@ fn render_endpoint_row(
+         buffer.set_style(rect, Style::default().bg(palette.active_row_bg));
+     }
+     let (glyph, state, color) = endpoint_status_presentation(endpoint.status, palette);
++    let glyph = super::endpoints::endpoint_badge_glyph(endpoint, glyph);
+     let state = if endpoint.status == ClientEndpointStatus::Online {
+         ""
+     } else {
+diff --git a/src/client/shell/endpoints.rs b/src/client/shell/endpoints.rs
+index 318f720..1854350 100644
+--- a/src/client/shell/endpoints.rs
++++ b/src/client/shell/endpoints.rs
+@@ -732,10 +732,34 @@ pub(super) fn endpoint_status_presentation(
+     }
+ }
+ 
++/// local patch (lacrx): a machine's own icon in place of the shared status glyph.
++/// local is md-home_variant (F02DE): md-home (F02DC) is wider than tall, so Ghostty
++/// shrinks it to fit the cell. neo is md-sunglasses (F04E0). workhorse is plain
++/// U+265E, the text-font knight Thomas prefers over the Nerd Font knights.
++/// neo's own client lists neo as local, so the sunglasses show only on another
++/// client that has neo as a saved machine.
++pub(super) fn endpoint_badge_glyph(
++    endpoint: &ClientShellEndpoint,
++    glyph: &'static str,
++) -> &'static str {
++    if glyph != "\u{F0D3D}" {
++        return glyph;
++    }
++    if endpoint.endpoint_id.is_local() {
++        return "\u{F02DE}";
++    }
++    match endpoint.label.to_ascii_lowercase().as_str() {
++        "workhorse" => "\u{265E}",
++        "neo" => "\u{F04E0}",
++        _ => glyph,
++    }
++}
++
+ pub(super) fn local_endpoint() -> ClientShellEndpoint {
+     ClientShellEndpoint {
+         endpoint_id: ClientEndpointId::Local,
+-        label: "Local".into(),
++        // local patch (lacrx): lowercase, to match the other machine names.
++        label: "local".into(),
+         status: ClientEndpointStatus::Online,
+         snapshot: None,
+         snapshot_generation: None,

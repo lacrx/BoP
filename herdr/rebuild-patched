@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Rebuild herdr on neo with the local patches in ./patches, and install it over
+# ~/.local/bin/herdr. Run on neo after every `herdr update`, which replaces the
+# binary with stock and drops the patches.
+#
+# Only neo needs it: the tab bar is drawn by the client, and neo runs the client.
+#
+#   rebuild-patched            # build the installed version
+#   rebuild-patched 0.9.6      # build a given version
+#
+# Needs: rustup (brew), the Zig version herdr pins (vendor/libghostty-vt/build.zig.zon),
+# gh. Build tree and Zig live in ~/.local/share/herdr-build.
+set -euo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+work="$HOME/.local/share/herdr-build"
+bin="$HOME/.local/bin/herdr"
+export PATH="/opt/homebrew/opt/rustup/bin:/opt/homebrew/bin:$PATH"
+
+version=${1:-$("$bin" --version | awk '{print $2}')}
+src="$work/src-$version"
+mkdir -p "$work"
+
+if [ ! -d "$src" ]; then
+  echo "fetching herdr v$version"
+  mkdir -p "$src.tmp"
+  gh api "repos/herdrdev/herdr/tarball/v$version" | tar xz -C "$src.tmp" --strip-components=1
+  mv "$src.tmp" "$src"
+fi
+
+zig_want=$(sed -n 's/.*minimum_zig_version = "\(.*\)".*/\1/p' "$src/vendor/libghostty-vt/build.zig.zon")
+zig="$work/zig-aarch64-macos-$zig_want/zig"
+if [ ! -x "$zig" ]; then
+  echo "fetching zig $zig_want"
+  read -r url sha < <(curl -fsSL https://ziglang.org/download/index.json |
+    jq -r --arg v "$zig_want" '.[$v]["aarch64-macos"] | "\(.tarball) \(.shasum)"')
+  curl -fsSLo "$work/zig.tar.xz" "$url"
+  echo "$sha  $work/zig.tar.xz" | shasum -a 256 -c
+  tar xf "$work/zig.tar.xz" -C "$work" && rm "$work/zig.tar.xz"
+fi
+export ZIG="$zig"
+
+cd "$src"
+for p in "$here"/patches/*.patch; do
+  if patch -p1 -R --dry-run -s -f < "$p" >/dev/null 2>&1; then
+    echo "already applied: $(basename "$p")"
+  else
+    echo "applying: $(basename "$p")"
+    patch -p1 -s < "$p"
+  fi
+done
+
+cargo build --release --locked
+built="$src/target/release/herdr"
+"$built" --version
+
+# Keep the first binary seen for this version, so a re-run does not overwrite the
+# stock backup with an earlier patched build.
+[ -e "$bin.stock-$version" ] || # Back up only once per version: on a re-run the installed binary is already patched.
+[ -e "$bin.stock-$version" ] || cp -p "$bin" "$bin.stock-$version" 2>/dev/null || true
+cp "$built" "$bin.new" && mv "$bin.new" "$bin"
+echo "installed patched herdr $version at $bin (stock kept at $bin.stock-$version)"
+echo "detach and reattach herdr to load it"
