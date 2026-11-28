@@ -1,0 +1,22 @@
+--- a/src/client/shell/overlays.rs
++++ b/src/client/shell/overlays.rs
+@@ -128,7 +128,8 @@
+                 .bg(palette.accent)
+                 .add_modifier(Modifier::BOLD)
+         } else {
+-            Style::default().fg(palette.text).bg(palette.panel_bg)
++            // local patch (lacrx): unhighlighted menu rows muted, like inactive tab numbers.
++            Style::default().fg(palette.overlay0).bg(palette.panel_bg)
+         };
+         buffer.set_style(row, style);
+         let has_badge = super::super::global_menu::global_menu_item_has_badge(snapshot, *action);
+@@ -205,7 +206,8 @@
+                 .bg(palette.accent)
+                 .add_modifier(Modifier::BOLD)
+         } else {
+-            Style::default().fg(palette.text).bg(palette.panel_bg)
++            // local patch (lacrx): unhighlighted menu rows muted, like inactive tab numbers.
++            Style::default().fg(palette.overlay0).bg(palette.panel_bg)
+         };
+         buffer.set_style(row, style);
+         put_text(buffer, row.x, row.y, row.width, item.label, style);

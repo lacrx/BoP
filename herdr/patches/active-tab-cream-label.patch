@@ -1,0 +1,14 @@
+--- a/src/client/shell/tabs.rs
++++ b/src/client/shell/tabs.rs
+@@ -101,8 +101,10 @@
+         }
+         let rect = Rect::new(x, area.y, width, 1);
+         let style = if tab.focused {
++            // local patch (lacrx): cream label on the coral active tab, not panel_bg.
++            // Upstream request: herdr discussion #2215 (tab_active_fg).
+             let base = Style::default()
+-                .fg(panel_contrast_fg(palette))
++                .fg(palette.text)
+                 .bg(palette.accent);
+             if tab.custom_label {
+                 base.add_modifier(Modifier::BOLD)

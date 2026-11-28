@@ -1,0 +1,125 @@
+onboarding = false
+
+[theme]
+name = "catppuccin"
+auto_switch = false
+
+[theme.custom]
+# birds-of-paradise, 2026-11-25. Same palette as the macOS Terminal profile of that
+# name on neo and the pi theme ~/vault/claude-brain/pi/themes/birds-of-paradise.json,
+# so herdr's chrome, pi's panels and the terminal behind them are one theme. Thomas's
+# visual cue was the GitHub Copilot CLI in that profile: brown ground, a coral fill on
+# the active row and current tab, gold for emphasis, teal/sky status dots.
+# The previous wim-warm palette is in config.toml.bak.20261125-wimwarm.
+
+# surfaces. #372725 is the profile background; the steps lift or sink it.
+panel_bg      = "#372725"  # profile background
+sidebar_bg    = "#372725"  # same ground, as in the cue: no separate sidebar slab
+surface_dim   = "#b3a48f"  # 2026-11-27: tan, pi muted. Pane borders, sidebar divider and scrollbar
+                           # use this; the Copilot cue draws its lines light, not dark brown.
+                           # Was #5b413d (profile bright-black). #2c1f1d was 1.1:1, invisible
+surface0      = "#46312e"  # pi's panel
+surface1      = "#553a36"  # pi's user-message panel
+active_row_bg = "#d4522d"  # coral fill on the active space/agent, the cue's signature.
+                           # A shade under accent #ef5d32 so cream reads on it (3.2:1, was 2.5)
+selection_bg  = "#7a3a2c"  # pi's selectedBg, a dark coral
+
+# text
+text      = "#e8dcb5"  # cream, 2026-11-25 (was #e6e1c5, too white). One step off #e8dcb4 on purpose: herdr
+                       # sends a colour equal to the host terminal's foreground as "default",
+                       # and Ghostty then paints bold default text in its gold bold-color.
+subtext0  = "#c8b89c"  # secondary text, 2026-11-25: 7.3:1 on bg (was pi muted #b3a48f, 5.8:1)
+overlay1  = "#c8b89c"  # same
+overlay0  = "#a08878"  # dim labels; #8a7369 (pi dim) was 1.3:1 on the coral row
+
+# accents
+accent = "#ef5d32"  # coral, pi accent
+peach  = "#ff9930"  # orange, pi inline code
+# Status colours, 2026-11-25: bright on the states that want you (done, blocked),
+# quiet on the ones that do not (idle, working).
+yellow = "#4a9eff"  # working (and machine connecting): saturated blue, 5.2:1 on bg. Was light sky #8fb8de, gold #efac32 before that
+green  = "#8cc47a"  # idle (and machine online dot): pi's soft success green, same as done, 2026-11-27.
+                     # Was bright #3fd72c, sage #7daf9c before that
+                     # herdr 0.9.5 has no separate key for the online dot (endpoints.rs:725)
+red    = "#ef5d32"  # blocked/attention circles, 2026-11-25: pi coral (was profile red #cc4232)
+teal   = "#8cc47a"  # done check: soft green, 2026-11-27. Was bright #3fd72c, profile cyan #86b4bb
+blue   = "#6c99bb"  # profile blue, pi links
+mauve  = "#c2294d"  # rose, pi thinkingMax
+
+[keys]
+prefix = "ctrl+s"
+focus_pane_left = "ctrl+h"
+focus_pane_down = "ctrl+j"
+focus_pane_up = "ctrl+k"
+focus_pane_right = "ctrl+l"
+split_vertical = "prefix+%"
+split_horizontal = 'prefix+"'
+new_tab = "prefix+c"
+clear_pane = "prefix+ctrl+k"
+
+[ui]
+status_indicators = "symbols"
+# Runs status-sprites.sh every second on the server: it sets each agent pane's state
+# labels, so state_text below shows the symbol and working fills through 3 frames.
+# Prints nothing, so the tab bar stays empty.
+tab_bar_right = [
+  { type = "command", command = "sh ~/vault/claude-brain/terminal/herdr/status-sprites.sh", interval_seconds = 1, timeout_seconds = 5 },
+]
+
+# Agents list, 2026-11-25: one line per agent, "<icon> machine · tab · state",
+# with a blank line between agents. Space and agent name dropped: here the space
+# repeats the machine and the agent is always pi. Text is explicit cream so it
+# stays readable on the coral active row (3.0:1; the default grey was 1.7:1).
+# 2026-11-25: herdr's state_icon replaced by state_text, which carries the symbols set
+# by status-sprites.sh. Nerd Font glyphs are written as \U escapes:
+#   working  circle_slice_3 / _5 / _8 (F0AA0 F0AA2 F0AA5), blue
+#   blocked  × coral   done  ✓ green
+#   idle     circle_outline (F0766), green like done   unknown  help (F02D6), muted
+# A pane the script has not reached yet shows herdr's plain word; "idle" is hidden.
+# Herdr puts " · " after any token but state_icon, so rows read "<icon> · workhorse · 2".
+# Kept on purpose (2026-11-26); a patch that dropped it was tried and removed.
+# neo's small-sprite-icons patch makes its first space a no-break space so Ghostty
+# draws the icon one cell wide, the size of the machine dot (see ../README.md).
+[ui.sidebar.agents]
+row_gap = 1
+rows = [
+  [{ token = "state_text", fg = "#e8dcb5", bold = true, rules = [
+     { equals = "idle", hide = true },
+     { equals = "\U000F0AA0", fg = "#4a9eff" },
+     { equals = "\U000F0AA2", fg = "#4a9eff" },
+     { equals = "\U000F0AA5", fg = "#4a9eff" },
+     { equals = "×", fg = "#ef5d32" },
+     { equals = "✓", fg = "#8cc47a" },
+     { equals = "\U000F0766", fg = "#8cc47a" },
+     { equals = "\U000F02D6", fg = "#a08878" },
+   ]},
+   { token = "machine", fg = "#e8dcb5", bold = true },
+   { token = "tab", fg = "#e8dcb5", bold = false }],
+  # 2026-11-27: the pane's current task, "π 2/6 · <task>", set as the terminal title by
+  # pi/extensions/roadmap.ts from the todo list. pi's own "π - <cwd>" title is hidden.
+  [{ token = "terminal_title_stripped", fg = "#a08878", rules = [
+     { starts_with = "π - ", hide = true },
+   ]}],
+]
+
+# Spaces list: herdr's state_icon replaced by the $sprite token from status-sprites.sh,
+# the space's most urgent agent state, same symbols and colours as the agents list.
+# A space with no agents gets no token, so its row shows no symbol.
+[ui.sidebar.spaces]
+row_gap = 1  # 2026-11-27: airier list, as in the Copilot cue
+rows = [
+  [{ token = "$sprite", fg = "#e8dcb5", bold = true, rules = [
+     { equals = "\U000F0AA0", fg = "#4a9eff" },
+     { equals = "\U000F0AA2", fg = "#4a9eff" },
+     { equals = "\U000F0AA5", fg = "#4a9eff" },
+     { equals = "×", fg = "#ef5d32" },
+     { equals = "✓", fg = "#8cc47a" },
+     { equals = "\U000F0766", fg = "#8cc47a" },
+     { equals = "\U000F02D6", fg = "#a08878" },
+   ]},
+   "workspace"],
+  ["branch", "git_status"],
+]
+
+[ui.sound]
+enabled = false

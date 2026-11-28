@@ -1,0 +1,20 @@
+--- a/src/client/shell/endpoints.rs
++++ b/src/client/shell/endpoints.rs
+@@ -721,10 +721,13 @@
+     palette: &Palette,
+ ) -> (&'static str, &'static str, ratatui::style::Color) {
+     match status {
+-        ClientEndpointStatus::Connecting => ("◐", "connecting", palette.yellow),
+-        ClientEndpointStatus::Online => ("●", "online", palette.green),
+-        ClientEndpointStatus::Reconnecting => ("◐", "reconnecting", palette.yellow),
+-        ClientEndpointStatus::Attention => ("!", "attention", palette.red),
++        // local patch (lacrx): Nerd Font md-transit_connection_variant (F0D3D) for every
++        // live state; the colour tells them apart (green online, blue connecting, coral
++        // attention). Ghostty fits every md- glyph's ink to the same icon box as the dot.
++        ClientEndpointStatus::Connecting => ("\u{F0D3D}", "connecting", palette.yellow),
++        ClientEndpointStatus::Online => ("\u{F0D3D}", "online", palette.green),
++        ClientEndpointStatus::Reconnecting => ("\u{F0D3D}", "reconnecting", palette.yellow),
++        ClientEndpointStatus::Attention => ("\u{F0D3D}", "attention", palette.red),
+         ClientEndpointStatus::Disabled => ("·", "disabled", palette.overlay0),
+     }
+ }

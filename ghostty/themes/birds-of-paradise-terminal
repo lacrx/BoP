@@ -1,0 +1,30 @@
+# Port of the Terminal.app "birds-of-paradise" profile on neo, converted from
+# calibrated RGB to sRGB. Same palette as pi theme birds-of-paradise and herdr.
+# 2026-11-27: slots 5, 8 and 10-15 and the cursor were leftovers from that profile
+# (mint, electric blue, neon green, orange magentas) and are now lighter steps of
+# theme colours. Was: 5=#ff9928 8=#5b413d 10=#19e7bb 11=#3fd72c 12=#0432ff
+# 13=#ff9930 14=#c2294d 15=#f8f8f8, selection #a41742. The cursor stays magenta
+# #a41742 by choice; coral was tried the same day and lost to the tab-bar coral.
+palette = 0=#1f1413
+palette = 1=#cc4232
+palette = 2=#7daf9c
+palette = 3=#efac32
+palette = 4=#6c99bb
+palette = 5=#d9607a
+palette = 6=#86b4bb
+palette = 7=#e8dcb4
+palette = 8=#8a7369
+palette = 9=#ef5d32
+palette = 10=#a3d18f
+palette = 11=#efb732
+palette = 12=#9ec3dc
+palette = 13=#e88aa0
+palette = 14=#a8cdd2
+palette = 15=#f4e9c8
+background = #372725
+foreground = #e8dcb4
+bold-color = #efb732
+cursor-color = #a41742
+cursor-text = #e8dcb4
+selection-background = #ef5d32
+selection-foreground = #e8dcb4

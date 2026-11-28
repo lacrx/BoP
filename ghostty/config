@@ -1,0 +1,21 @@
+# Ghostty on neo, 2026-11-25. Replaces Terminal.app so herdr/pi can draw
+# inline images (Kitty graphics). Matches the old Terminal.app profile.
+theme = birds-of-paradise-terminal
+font-family = Menlo
+font-size = 11
+# 2026-11-27: heavier strokes and box lines, to match the Copilot CLI look in
+# Terminal.app, which draws Menlo noticeably fatter than Ghostty's default.
+font-thicken = true
+adjust-box-thickness = 100%
+# 2026-11-27: herdr's workhorse badge, the ♞ knight (machine-icons.patch). Menlo draws
+# it at 0.64 em, under its own capital height; Apple Symbols has the same design at
+# 0.73 em. Herdr Knight is that Apple Symbols knight made a little narrower and
+# taller, since Ghostty fits it to one cell's width. Built by make-herdr-knight.py.
+font-codepoint-map = U+265E=Herdr Knight
+window-width = 115
+window-height = 26
+macos-option-as-alt = true
+# the split drag handle sat on herdr's tab-bar "+"; we never drag splits
+drag-handle = never
+# install xterm-ghostty terminfo on hosts we ssh into, fall back if it fails
+shell-integration-features = ssh-terminfo,ssh-env

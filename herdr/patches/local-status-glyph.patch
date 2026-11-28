@@ -1,0 +1,22 @@
+--- a/src/client/shell/endpoint_sidebar.rs
++++ b/src/client/shell/endpoint_sidebar.rs
+@@ -91,7 +91,9 @@ pub(super) fn render_collapsed(
+                 }),
+             );
+             let mut status_badge = Rect::default();
+-            if !endpoint.endpoint_id.is_local() {
++            // local patch (lacrx): Local gets the same status badge as saved machines,
++            // since its connection to the herdr server can drop and reconnect too.
++            {
+                 let (glyph, _, color) = endpoint_status_presentation(endpoint.status, palette);
+                 let width = display_width(glyph).min(rect.width);
+                 status_badge = Rect::new(rect.right().saturating_sub(width), rect.y, width, 1);
+@@ -609,8 +611,6 @@ fn render_endpoint_row(
+         "! auth".to_owned()
+     } else if endpoint.status == ClientEndpointStatus::Attention {
+         "! error".to_owned()
+-    } else if endpoint.endpoint_id.is_local() {
+-        String::new()
+     } else if state.is_empty() {
+         glyph.to_owned()
+     } else {
