@@ -46,8 +46,8 @@ From `gerane.theme-birdsofparadise` VS Code extension `Birds_of_Paradise.tmTheme
 - Ubuntu 24.04, GNOME 46, Wayland session
 - ThinkPad
 
-The terminal components reach past that. `terminal-app/` and `ghostty/` are macOS, and
-`herdr/` is wherever herdr runs.
+The terminal components reach past that. `terminal-app/` is macOS (verified on 26.4).
+`ghostty/` is macOS too, and `herdr/` is wherever herdr runs.
 
 `herdr/` and `ghostty/` are snapshots of the live configs in Thomas's vault, not the
 source. Change the vault copy first, then copy it here.
